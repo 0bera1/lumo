@@ -30,6 +30,8 @@ publishes a GitHub Release with them.
 ## Usage
 
 - **Left click** the tray icon to open the popup (it hides when it loses focus).
+  The header shows the app version and a Türkçe / English switch; the language is
+  remembered and also applies to the tray menu.
 - **Right click** for: *Gece modu aç/kapat*, *Başlangıçta çalıştır*, *Çıkış*.
 - Global shortcuts:
   - `Ctrl+Alt+Up` / `Ctrl+Alt+Down` — brightness ±10

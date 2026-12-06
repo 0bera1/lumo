@@ -17,9 +17,18 @@ pub struct Schedule {
     pub end: String,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Language {
+    #[default]
+    Tr,
+    En,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppState {
+    pub language: Language,
     pub brightness: u8,
     pub night_on: bool,
     pub kelvin: u32,
@@ -32,6 +41,7 @@ pub struct AppState {
 impl Default for AppState {
     fn default() -> Self {
         Self {
+            language: Language::Tr,
             brightness: 50,
             night_on: false,
             kelvin: 4000,

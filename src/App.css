@@ -43,6 +43,52 @@ body {
     var(--bg);
 }
 
+/* Header: version (left), language switch (right) */
+.top {
+  margin-bottom: -2px;
+}
+
+.version {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lang {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--stroke);
+}
+
+.lang button {
+  font: inherit;
+  font-size: 11px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.lang button:hover {
+  color: var(--text);
+}
+
+.lang button.active {
+  color: #000;
+  background: var(--accent);
+  font-weight: 600;
+}
+
+.lang button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
 section.disabled {
   opacity: 0.45;
 }
@@ -170,18 +216,13 @@ input[type="time"] {
 }
 
 .note {
+  cursor: help;
   margin: 6px 0 0;
   font-size: 11px;
   line-height: 1.35;
   color: #ffd27a;
 }
 
-.note code {
-  display: block;
-  font-size: 10px;
-  word-break: break-all;
-  color: var(--muted);
-}
 
 .hint {
   margin: auto 0 0;

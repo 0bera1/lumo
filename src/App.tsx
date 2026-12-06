@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { getVersion } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { LANGUAGES, t, type Language } from "./i18n";
 import "./App.css";
 
 type Schedule = { start: string; end: string };
 
 type AppState = {
+  language: Language;
   brightness: number;
   night_on: boolean;
   kelvin: number;
@@ -38,6 +41,7 @@ function fill(value: number, min: number, max: number) {
 
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
+  const [version, setVersion] = useState("");
   // Remembers the last times while the schedule is switched off.
   const [times, setTimes] = useState<Schedule>(DEFAULT_SCHEDULE);
   // While a slider is held, ignore its echoed value so in-flight events don't make it jump.
@@ -45,6 +49,7 @@ export default function App() {
 
   useEffect(() => {
     invoke<AppState>("get_state").then(setState);
+    getVersion().then(setVersion);
     const unlisten = listen<AppState>("state-changed", (e) =>
       setState((prev) => {
         const next = { ...e.payload };
@@ -65,7 +70,12 @@ export default function App() {
     if (state?.schedule) setTimes(state.schedule);
   }, [state?.schedule]);
 
+  useEffect(() => {
+    if (state) document.documentElement.lang = state.language;
+  }, [state?.language]);
+
   if (!state) return null;
+  const s = t(state.language);
 
   const setBrightness = (value: number) => {
     setState({ ...state, brightness: value });
@@ -74,6 +84,10 @@ export default function App() {
   const setKelvin = (value: number) => {
     setState({ ...state, kelvin: value });
     invoke("set_kelvin", { value });
+  };
+  const setLanguage = (language: Language) => {
+    setState({ ...state, language });
+    invoke("set_language", { language });
   };
   const setNight = (on: boolean) => invoke("set_night_mode", { on });
   const setSchedule = (schedule: Schedule | null) => invoke("set_schedule", { schedule });
@@ -85,9 +99,29 @@ export default function App() {
 
   return (
     <main className="panel">
+      <header className="row top">
+        <span className="version">
+          {s.version}: {version}
+        </span>
+        <div className="lang" role="radiogroup" aria-label="Language">
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              role="radio"
+              aria-checked={state.language === l.code}
+              className={state.language === l.code ? "active" : ""}
+              onClick={() => setLanguage(l.code)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
       <section>
         <div className="row">
-          <span className="label">Parlaklık</span>
+          <span className="label">{s.brightness}</span>
           <span className="value">{state.brightness}</span>
         </div>
         <input
@@ -98,18 +132,18 @@ export default function App() {
           style={fill(state.brightness, 0, 100)}
           onPointerDown={() => (dragging.current = "brightness")}
           onChange={(e) => setBrightness(Number(e.target.value))}
-          aria-label="Parlaklık"
+          aria-label={s.brightness}
         />
       </section>
 
       <section className="row">
-        <span className="label">Gece modu</span>
-        <Toggle on={state.night_on} label="Gece modu" onChange={setNight} />
+        <span className="label">{s.nightMode}</span>
+        <Toggle on={state.night_on} label={s.nightMode} onChange={setNight} />
       </section>
 
       <section className={state.night_on ? "" : "disabled"}>
         <div className="row">
-          <span className="label">Sıcaklık</span>
+          <span className="label">{s.temperature}</span>
           <span className="value">{state.kelvin} K</span>
         </div>
         <input
@@ -123,40 +157,41 @@ export default function App() {
           style={fill(state.kelvin, state.min_kelvin, NEUTRAL_K)}
           onPointerDown={() => (dragging.current = "kelvin")}
           onChange={(e) => setKelvin(Number(e.target.value))}
-          aria-label="Sıcaklık"
+          aria-label={s.temperature}
         />
         <div className="row scale">
-          <span>Sıcak</span>
-          <span>Nötr</span>
+          <span>{s.warm}</span>
+          <span>{s.neutral}</span>
         </div>
         {state.min_kelvin > WARMEST_K && (
-          <p className="note">
-            Windows {state.min_kelvin} K altını reddediyor. Daha sıcak tonlar için
-            <code>HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM</code> altında
-            <code>GdiIcmGammaRange</code> = 256 (DWORD) ekleyip oturumu kapatıp açın (yönetici gerekir).
+          <p
+            className="note"
+            title={`HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\ICM\nGdiIcmGammaRange (${s.gammaFix})`}
+          >
+            {s.gammaLimit(state.min_kelvin)}
           </p>
         )}
       </section>
 
       <section>
         <div className="row">
-          <span className="label">Otomatik gece modu</span>
+          <span className="label">{s.autoNight}</span>
           <Toggle
             on={state.schedule !== null}
-            label="Otomatik gece modu"
+            label={s.autoNight}
             onChange={(on) => setSchedule(on ? times : null)}
           />
         </div>
         {state.schedule && (
           <div className="row times">
-            <input type="time" value={times.start} onChange={(e) => changeTime("start", e.target.value)} aria-label="Başlangıç" />
+            <input type="time" value={times.start} onChange={(e) => changeTime("start", e.target.value)} aria-label={s.start} />
             <span>–</span>
-            <input type="time" value={times.end} onChange={(e) => changeTime("end", e.target.value)} aria-label="Bitiş" />
+            <input type="time" value={times.end} onChange={(e) => changeTime("end", e.target.value)} aria-label={s.end} />
           </div>
         )}
       </section>
 
-      <p className="hint">Windows Gece Işığı açıksa etkiler üst üste biner; birini kullan.</p>
+      <p className="hint">{s.hint}</p>
     </main>
   );
 }

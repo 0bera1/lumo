@@ -15,9 +15,24 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 
 use ddc::Ddc;
 use gamma::{FADE_ADJUST, FADE_TOGGLE, NEUTRAL_K, Night};
-use state::{AppState, Schedule};
+use state::{AppState, Language, Schedule};
 
 const BRIGHTNESS_STEP: i16 = 10;
+
+/// Tray menu items, kept so their labels can follow the UI language.
+struct TrayMenu {
+    night: MenuItem<tauri::Wry>,
+    autostart: CheckMenuItem<tauri::Wry>,
+    quit: MenuItem<tauri::Wry>,
+}
+
+/// (night toggle, run at startup, quit)
+fn tray_labels(lang: Language) -> [&'static str; 3] {
+    match lang {
+        Language::Tr => ["Gece modu aç/kapat", "Başlangıçta çalıştır", "Çıkış"],
+        Language::En => ["Toggle night mode", "Run at startup", "Quit"],
+    }
+}
 
 struct Core {
     state: Mutex<AppState>,
@@ -28,6 +43,7 @@ struct Core {
     night: Mutex<Night>,
     /// When the popup was last hidden by losing focus (see `toggle_popup`).
     last_hide: Mutex<Instant>,
+    tray_menu: Mutex<Option<TrayMenu>>,
 }
 
 fn core(app: &AppHandle) -> State<'_, Core> {
@@ -130,11 +146,23 @@ fn set_kelvin(app: AppHandle, value: u32) -> AppState {
 }
 
 #[tauri::command]
+fn set_language(app: AppHandle, language: Language) -> AppState {
+    let s = update(&app, |s| s.language = language);
+    if let Some(menu) = core(&app).tray_menu.lock().unwrap().as_ref() {
+        let [night, autostart, quit] = tray_labels(language);
+        let _ = menu.night.set_text(night);
+        let _ = menu.autostart.set_text(autostart);
+        let _ = menu.quit.set_text(quit);
+    }
+    s
+}
+
+#[tauri::command]
 fn set_schedule(app: AppHandle, schedule: Option<Schedule>) -> Result<AppState, String> {
     if let Some(s) = &schedule
         && (schedule::parse_hm(&s.start).is_none() || schedule::parse_hm(&s.end).is_none())
     {
-        return Err("Geçersiz saat".into());
+        return Err("invalid time".into());
     }
     update(&app, |s| s.schedule = schedule);
     *core(&app).schedule_last.lock().unwrap() = None;
@@ -192,17 +220,19 @@ fn toggle_popup(app: &AppHandle, tray_rect: Rect) {
 // Setup
 
 fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
-    let night = MenuItem::with_id(app, "night", "Gece modu aç/kapat", true, None::<&str>)?;
+    let [night_label, autostart_label, quit_label] =
+        tray_labels(core(app).state.lock().unwrap().language);
+    let night = MenuItem::with_id(app, "night", night_label, true, None::<&str>)?;
     let autostart_on = app.autolaunch().is_enabled().unwrap_or(false);
     let autostart = CheckMenuItem::with_id(
         app,
         "autostart",
-        "Başlangıçta çalıştır",
+        autostart_label,
         true,
         autostart_on,
         None::<&str>,
     )?;
-    let quit = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", quit_label, true, None::<&str>)?;
     let menu = Menu::with_items(
         app,
         &[
@@ -214,6 +244,11 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     )?;
 
     let autostart_item = autostart.clone();
+    *core(app).tray_menu.lock().unwrap() = Some(TrayMenu {
+        night: night.clone(),
+        autostart: autostart.clone(),
+        quit: quit.clone(),
+    });
     TrayIconBuilder::with_id("lumo")
         .icon(
             app.default_window_icon()
@@ -311,6 +346,7 @@ fn setup(app: &AppHandle) -> tauri::Result<()> {
         ddc: Mutex::new(ddc),
         night: Mutex::new(night),
         last_hide: Mutex::new(Instant::now() - Duration::from_secs(1)),
+        tray_menu: Mutex::new(None),
     });
 
     let handle = app.clone();
@@ -384,7 +420,8 @@ pub fn run() {
             set_brightness,
             set_night_mode,
             set_kelvin,
-            set_schedule
+            set_schedule,
+            set_language
         ])
         .build(tauri::generate_context!())
         .expect("error while building the app");
