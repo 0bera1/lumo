@@ -1,6 +1,6 @@
 [package]
 name = "lumo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Windows tray app for monitor brightness (DDC/CI) and night mode"
 authors = ["0bera1"]
 license = "MIT"
