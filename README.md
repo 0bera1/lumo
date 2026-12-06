@@ -123,7 +123,14 @@ git push --follow-tags
 `npm version` bumps the version in `package.json` and the Rust crate
 (`scripts/sync-version.mjs`; `tauri.conf.json` reads `package.json`), commits
 `Release vX.Y.Z` and creates the `vX.Y.Z` tag. Pushing the tag makes GitHub Actions build
-the installers and publish a release. Ordinary commits do not run any workflow; a build
+the installers and publish a release.
+
+You can also release from the GitHub website: **Releases → Draft a new release**, create a
+new tag such as `v0.2.0`, then **Publish release**. The workflow builds that tag (taking the
+app version from the tag) and attaches the installers to your release. Leave the notes empty
+to get the generated English/Turkish notes, or write your own. In this case the version in
+`package.json` is not bumped in the repository; run `npm version <x.y.z>` before the next
+terminal release if you want them in sync. Ordinary commits do not run any workflow; a build
 can also be started by hand from *Actions → Release → Run workflow* (installers end up
 under **Artifacts**).
 

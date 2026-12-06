@@ -112,6 +112,11 @@ npm version patch      # yeni sürüm (minor / major)
 git push --follow-tags
 ```
 
+Sürümü GitHub sitesinden de çıkarabilirsiniz: **Releases → Draft a new release** → `v0.2.0`
+gibi yeni bir etiket oluşturun → **Publish release**. Actions o etiketi derler (sürüm
+numarasını etiketten alır) ve kurulum dosyalarını release'inize ekler. Notları boş
+bırakırsanız İngilizce/Türkçe notlar otomatik yazılır.
+
 Sürüm notları commit'lerden otomatik oluşur. Commit başlığı İngilizce yazılır; Türkçe
 karşılığı için commit açıklamasına bir `TR:` satırı ekleyin:
 
