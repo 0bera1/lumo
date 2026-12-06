@@ -7,6 +7,14 @@ A tiny Windows tray app for two things only:
 
 Built with Tauri 2 (Rust) and React + TypeScript. No admin rights needed.
 
+## Download
+
+Every push is built by GitHub Actions (`.github/workflows/build.yml`):
+
+- The newest `main` build is always on the **latest** release:
+  `Releases → Latest build → Lumo_<version>_x64-setup.exe`
+- Every commit's installers are also attached to its workflow run under **Artifacts**.
+
 ## Usage
 
 - **Left click** the tray icon to open the popup (it hides when it loses focus).
