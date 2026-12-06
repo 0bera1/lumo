@@ -88,3 +88,7 @@ Notes:
 4. Change the refresh rate in Windows settings (240 → 144 → 240): night mode re-applies within ~3 s.
 5. Sleep/wake the PC: brightness control still works (re-enumeration) and night mode re-applies.
 6. Quit the app: colours return exactly to normal.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
