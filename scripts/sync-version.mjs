@@ -10,6 +10,7 @@ function replace(file, pattern, label) {
   writeFileSync(file, text.replace(pattern, `$1${version}$2`));
 }
 
-replace("src-tauri/Cargo.toml", /(\[package\][^[]*?\nversion = ")[^"]+(")/, "package");
-replace("src-tauri/Cargo.lock", /(\nname = "lumo"\nversion = ")[^"]+(")/, "lumo");
+// \r?\n: checkouts on Windows (e.g. CI runners) may use CRLF line endings.
+replace("src-tauri/Cargo.toml", /(\[package\][^[]*?\r?\nversion = ")[^"]+(")/, "package");
+replace("src-tauri/Cargo.lock", /(\r?\nname = "lumo"\r?\nversion = ")[^"]+(")/, "lumo");
 console.log(`Version set to ${version}`);
