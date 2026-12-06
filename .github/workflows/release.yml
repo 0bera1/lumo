@@ -1,20 +1,19 @@
-name: Build
+name: Release
 
-# Every push / PR: test and build; installers are kept as workflow artifacts.
-# Pushing a version tag (v1.2.3): additionally publish a GitHub Release with the installers.
+# Runs only when a version tag (v1.2.3) is pushed: test, build the installers and publish
+# a GitHub Release. Ordinary commits do not trigger it. It can also be started by hand from
+# the Actions tab (Run workflow); then the installers are kept as workflow artifacts only.
 on:
   push:
-    branches: ["**"]
     tags: ["v*.*.*"]
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   windows:
