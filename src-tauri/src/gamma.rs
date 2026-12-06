@@ -98,11 +98,17 @@ fn write_ramp(ramp: &Ramp) -> bool {
 
 /// Remembers the ramp in use at startup. Call once before changing anything.
 pub fn save_original() {
-    let ramp = read_ramp()
-        // A clearly warm ramp is most likely left over from a killed previous run,
-        // not a calibration; restoring it would keep the screen tinted.
-        .filter(|r| (r[2][255] as f64) >= 0.97 * r[0][255] as f64)
-        .unwrap_or_else(|| build_ramp(NEUTRAL_K));
+    let current = read_ramp();
+    // A clearly warm ramp is most likely left over from a killed previous run,
+    // not a calibration: use neutral instead and clear the tint right away.
+    let leftover = current.is_some_and(|r| (r[2][255] as f64) < 0.97 * r[0][255] as f64);
+    let ramp = match current {
+        Some(r) if !leftover => r,
+        _ => build_ramp(NEUTRAL_K),
+    };
+    if leftover {
+        write_ramp(&ramp);
+    }
     let _ = ORIGINAL.set(ramp);
 }
 
