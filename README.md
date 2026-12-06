@@ -17,15 +17,27 @@ resources. The interface is available in English and Turkish.
 
 1. Open the [latest release](https://github.com/0bera1/lumo/releases/latest).
 2. Under **Assets**, download **`Lumo_<version>_x64-setup.exe`**.
-   (The `.msi` is the same app for managed / silent installs.)
 3. Run it. The installer is not code-signed yet, so Windows SmartScreen may say
    *"Windows protected your PC"* — click **More info → Run anyway**.
 4. Lumo starts and appears in the tray (bottom-right, maybe under the **^** arrow).
 
 Requirements: Windows 10 or 11 (64-bit). WebView2 is already part of Windows 11 and is
-installed automatically on Windows 10 if missing.
+installed automatically on Windows 10 if missing. The installer is in English or Turkish,
+following your Windows language.
+
+**Already installed?** Running `setup.exe` again detects the installed Lumo and offers to
+**update** it (older version), **reinstall / repair** it (same version) or **uninstall** it.
+It never creates a second entry in *Installed apps*.
+
+**Updates:** Lumo checks GitHub for a new version at start and every few hours. When one is
+available, the panel shows *New version available — Update*; one click downloads, installs
+and restarts it. Updates are signed, so only official builds are installed.
 
 To uninstall, use *Settings → Apps → Installed apps → Lumo*.
+
+> Versions up to 0.1.2 were also published as `.msi`. If you installed both the `.msi` and
+> the `setup.exe`, two *Lumo* entries appear in *Installed apps*: uninstall both, then
+> install the latest `setup.exe` once.
 
 ## How to use
 
@@ -133,6 +145,15 @@ to get the generated English/Turkish notes, or write your own. In this case the 
 terminal release if you want them in sync. Ordinary commits do not run any workflow; a build
 can also be started by hand from *Actions → Release → Run workflow* (installers end up
 under **Artifacts**).
+
+### Auto-update
+
+Release builds sign the installer and attach `latest.json`, which installed copies read from
+`https://github.com/0bera1/lumo/releases/latest/download/latest.json`
+(`tauri-plugin-updater`, public key in `tauri.conf.json`). The private key is stored in the
+repository secret `TAURI_SIGNING_PRIVATE_KEY` (no password). Keep a backup of it: if it is
+lost, existing installations can no longer verify new versions and have to be updated by
+hand once. Local builds don't need the key.
 
 ### Release notes (English / Turkish)
 

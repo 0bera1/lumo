@@ -20,6 +20,10 @@ const strings = {
       `Windows ${k} K altına izin vermiyor. Daha sıcak tonlar için GdiIcmGammaRange kayıt defteri ayarı gerekir.`,
     gammaFix: "DWORD, 256 yapın; yönetici + oturumu kapatıp açma gerekir.",
     hint: "Windows Gece Işığı açıksa etkiler üst üste biner; birini kullan.",
+    updateAvailable: (v: string) => `Yeni sürüm hazır: ${v}`,
+    updateNow: "Güncelle",
+    updating: "Güncelleniyor…",
+    updateFailed: "Güncelleme başarısız oldu.",
   },
   en: {
     version: "Version",
@@ -35,6 +39,10 @@ const strings = {
       `Windows blocks values below ${k} K. Warmer tones need the GdiIcmGammaRange registry tweak.`,
     gammaFix: "DWORD, set to 256; requires admin and signing out.",
     hint: "If Windows Night Light is on, the effects stack; use only one.",
+    updateAvailable: (v: string) => `New version available: ${v}`,
+    updateNow: "Update",
+    updating: "Updating…",
+    updateFailed: "Update failed.",
   },
 };
 

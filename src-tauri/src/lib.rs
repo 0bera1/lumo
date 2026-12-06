@@ -2,6 +2,7 @@ mod ddc;
 mod gamma;
 mod schedule;
 mod state;
+mod update;
 mod watcher;
 
 use std::sync::Mutex;
@@ -155,6 +156,17 @@ fn set_language(app: AppHandle, language: Language) -> AppState {
         let _ = menu.quit.set_text(quit);
     }
     s
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    let handle = app.clone();
+    let result = update::download_and_install(&app, move || shutdown(&handle)).await;
+    if result.is_err() {
+        // Workers may already be stopped; start fresh.
+        app.restart();
+    }
+    result
 }
 
 #[tauri::command]
@@ -359,6 +371,10 @@ fn setup(app: &AppHandle) -> tauri::Result<()> {
     let handle = app.clone();
     schedule::spawn(move || schedule_tick(&handle));
 
+    update::spawn_checker(app.clone(), |app, version| {
+        update(app, |s| s.update_version = Some(version));
+    });
+
     setup_tray(app)?;
     for sc in shortcuts() {
         if let Err(e) = app.global_shortcut().register(sc) {
@@ -393,6 +409,7 @@ pub fn run() {
             show_popup(app, None)
         }))
         .plugin(tauri_plugin_store::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_autostart::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
@@ -421,7 +438,8 @@ pub fn run() {
             set_night_mode,
             set_kelvin,
             set_schedule,
-            set_language
+            set_language,
+            install_update
         ])
         .build(tauri::generate_context!())
         .expect("error while building the app");

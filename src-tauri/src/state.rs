@@ -36,6 +36,9 @@ pub struct AppState {
     #[serde(skip_deserializing)]
     pub min_kelvin: u32,
     pub schedule: Option<Schedule>,
+    /// Newer version found by the update check (not persisted).
+    #[serde(skip_deserializing)]
+    pub update_version: Option<String>,
 }
 
 impl Default for AppState {
@@ -47,6 +50,7 @@ impl Default for AppState {
             kelvin: 4000,
             min_kelvin: WARMEST_K,
             schedule: None,
+            update_version: None,
         }
     }
 }

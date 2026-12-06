@@ -18,16 +18,28 @@ kullanmaz. Arayüz Türkçe ve İngilizce kullanılabilir.
 
 1. [Son sürüm](https://github.com/0bera1/lumo/releases/latest) sayfasını açın.
 2. **Assets** altından **`Lumo_<sürüm>_x64-setup.exe`** dosyasını indirin.
-   (`.msi` aynı uygulamadır; kurumsal / sessiz kurulum içindir.)
 3. Dosyayı çalıştırın. Kurulum dosyası henüz dijital olarak imzalı olmadığından Windows
    SmartScreen *"Windows bilgisayarınızı korudu"* diyebilir — **Ek bilgi → Yine de çalıştır**'a
    tıklayın.
 4. Lumo açılır ve sağ alttaki sistem tepsisinde görünür (gerekirse **^** okunun altında).
 
 Gereksinimler: Windows 10 veya 11 (64 bit). WebView2 Windows 11'de zaten vardır; Windows
-10'da eksikse kurulum sırasında otomatik yüklenir.
+10'da eksikse kurulum sırasında otomatik yüklenir. Kurulum sihirbazı Windows dilinize göre
+Türkçe ya da İngilizce açılır.
+
+**Zaten yüklü mü?** `setup.exe`'yi yeniden çalıştırırsanız yüklü Lumo'yu algılar ve
+**güncelleme** (eski sürüm yüklüyse), **onarma / yeniden kurma** (aynı sürüm) ya da
+**kaldırma** seçeneklerini sunar. *Yüklü uygulamalar*'da ikinci bir kayıt oluşturmaz.
+
+**Güncellemeler:** Lumo açılışta ve birkaç saatte bir GitHub'da yeni sürüm olup olmadığına
+bakar. Varsa panelde *Yeni sürüm hazır — Güncelle* görünür; tek tıkla indirir, kurar ve
+yeniden açılır. Güncellemeler imzalıdır; yalnızca resmi derlemeler kurulur.
 
 Kaldırmak için: *Ayarlar → Uygulamalar → Yüklü uygulamalar → Lumo*.
+
+> 0.1.2'ye kadarki sürümler `.msi` olarak da yayınlandı. Hem `.msi` hem `setup.exe` ile
+> kurduysanız *Yüklü uygulamalar*'da iki *Lumo* görünür: ikisini de kaldırıp son
+> `setup.exe` ile bir kez kurun.
 
 ## Kullanım
 

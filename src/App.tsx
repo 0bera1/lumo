@@ -14,6 +14,7 @@ type AppState = {
   kelvin: number;
   min_kelvin: number;
   schedule: Schedule | null;
+  update_version: string | null;
 };
 
 const NEUTRAL_K = 6500;
@@ -42,6 +43,7 @@ function fill(value: number, min: number, max: number) {
 export default function App() {
   const [state, setState] = useState<AppState | null>(null);
   const [version, setVersion] = useState("");
+  const [updating, setUpdating] = useState<"idle" | "running" | "failed">("idle");
   // Remembers the last times while the schedule is switched off.
   const [times, setTimes] = useState<Schedule>(DEFAULT_SCHEDULE);
   // While a slider is held, ignore its echoed value so in-flight events don't make it jump.
@@ -88,6 +90,11 @@ export default function App() {
   const setLanguage = (language: Language) => {
     setState({ ...state, language });
     invoke("set_language", { language });
+  };
+  const installUpdate = () => {
+    setUpdating("running");
+    // On success the installer closes and relaunches the app.
+    invoke("install_update").catch(() => setUpdating("failed"));
   };
   const setNight = (on: boolean) => invoke("set_night_mode", { on });
   const setSchedule = (schedule: Schedule | null) => invoke("set_schedule", { schedule });
@@ -191,7 +198,16 @@ export default function App() {
         )}
       </section>
 
-      <p className="hint">{s.hint}</p>
+      {state.update_version ? (
+        <div className="update" role="status">
+          <span>{updating === "failed" ? s.updateFailed : s.updateAvailable(state.update_version)}</span>
+          <button type="button" disabled={updating === "running"} onClick={installUpdate}>
+            {updating === "running" ? s.updating : s.updateNow}
+          </button>
+        </div>
+      ) : (
+        <p className="hint">{s.hint}</p>
+      )}
     </main>
   );
 }
