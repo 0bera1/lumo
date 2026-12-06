@@ -9,11 +9,23 @@ Built with Tauri 2 (Rust) and React + TypeScript. No admin rights needed.
 
 ## Download
 
-Every push is built by GitHub Actions (`.github/workflows/build.yml`):
+Get the installer from the [latest release](https://github.com/0bera1/lumo/releases/latest):
+`Lumo_<version>_x64-setup.exe` (or the `.msi`).
 
-- The newest `main` build is always on the **latest** release:
-  `Releases → Latest build → Lumo_<version>_x64-setup.exe`
-- Every commit's installers are also attached to its workflow run under **Artifacts**.
+Every push is also tested and built by GitHub Actions (`.github/workflows/build.yml`);
+those installers are attached to the workflow run under **Artifacts**.
+
+## Releasing
+
+```
+npm version patch   # or minor / major
+git push --follow-tags
+```
+
+`npm version` bumps the version in `package.json` and the Rust crate
+(`scripts/sync-version.mjs`; `tauri.conf.json` reads `package.json`), commits
+`Release vX.Y.Z` and creates the `vX.Y.Z` tag. Pushing the tag builds the installers and
+publishes a GitHub Release with them.
 
 ## Usage
 
