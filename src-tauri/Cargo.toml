@@ -1,6 +1,6 @@
 [package]
 name = "lumo"
-version = "0.1.1"
+version = "0.1.2"
 description = "Windows tray app for monitor brightness (DDC/CI) and night mode"
 authors = ["0bera1"]
 license = "MIT"
@@ -39,3 +39,4 @@ strip = true
 tauri-plugin-autostart = "2"
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2.14"
