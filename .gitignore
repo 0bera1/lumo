@@ -22,3 +22,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Build output
+src-tauri/target/
+src-tauri/gen/schemas
+
+# Local settings / secrets
+settings.json
+.env
+.env.*
