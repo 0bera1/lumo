@@ -1,21 +1,119 @@
 # Lumo
 
-A tiny Windows tray app for two things only:
+**English** · [Türkçe](README.tr.md)
 
-- **Brightness** of external monitors over DDC/CI (VCP code `0x10`).
-- **Night mode**: a warm colour temperature applied through the display gamma ramp.
+Lumo is a tiny Windows tray app that does two things:
 
-Built with Tauri 2 (Rust) and React + TypeScript. No admin rights needed.
+- **Brightness** — change your external monitor's real (backlight) brightness from the
+  desktop, without digging through the monitor's on-screen menu.
+- **Night mode** — warm up the screen colours in the evening, by hand or on a schedule.
 
-## Download
+It lives in the system tray, starts in a second, needs no admin rights and uses almost no
+resources. The interface is available in English and Turkish.
 
-Get the installer from the [latest release](https://github.com/0bera1/lumo/releases/latest):
-`Lumo_<version>_x64-setup.exe` (or the `.msi`).
+![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Every push is also tested and built by GitHub Actions (`.github/workflows/build.yml`);
-those installers are attached to the workflow run under **Artifacts**.
+## Download and install
 
-## Releasing
+1. Open the [latest release](https://github.com/0bera1/lumo/releases/latest).
+2. Under **Assets**, download **`Lumo_<version>_x64-setup.exe`**.
+   (The `.msi` is the same app for managed / silent installs.)
+3. Run it. The installer is not code-signed yet, so Windows SmartScreen may say
+   *"Windows protected your PC"* — click **More info → Run anyway**.
+4. Lumo starts and appears in the tray (bottom-right, maybe under the **^** arrow).
+
+Requirements: Windows 10 or 11 (64-bit). WebView2 is already part of Windows 11 and is
+installed automatically on Windows 10 if missing.
+
+To uninstall, use *Settings → Apps → Installed apps → Lumo*.
+
+## How to use
+
+| Action | What it does |
+| --- | --- |
+| **Left click** the tray icon | Opens the panel (closes when you click elsewhere) |
+| **Right click** the tray icon | Toggle night mode · Run at startup · Quit |
+| `Ctrl+Alt+Up` / `Ctrl+Alt+Down` | Brightness +10 / −10 |
+| `Ctrl+Alt+N` | Night mode on / off |
+
+In the panel:
+
+- **Brightness** — drag the slider; the monitor follows immediately.
+- **Night mode** and **Temperature** — turn on and choose how warm (lower K = warmer).
+- **Automatic night mode** — turns night mode on and off between two times
+  (default 22:00–07:00). Toggling by hand overrides it until the next start/end time.
+- **Language** — Türkçe / English in the top-right corner. The version is shown top-left.
+
+Tips:
+
+- If Windows' own **Night light** is also on, the two effects add up. Use one of them.
+- When you quit Lumo, the screen colours return exactly to normal.
+- Settings are saved in `%APPDATA%\com.beraekimci.lumo\settings.json`.
+
+## Supported monitors
+
+**Brightness** uses **DDC/CI**, the standard way a PC talks to a monitor over the video
+cable. **Night mode** works on any screen, because it changes the colours on the PC side.
+
+| | Brightness | Night mode |
+| --- | --- | --- |
+| External monitor with DDC/CI (DisplayPort, HDMI, DVI, USB-C/Thunderbolt DP Alt Mode) | ✅ | ✅ |
+| Laptop built-in screen | ❌ (use the Windows / Fn keys) | ✅ |
+| Monitor behind a DisplayLink USB adapter, many docks or KVM switches | ⚠️ usually not — they don't pass DDC/CI through | ✅ |
+| TVs | ⚠️ rarely — most TVs don't implement DDC/CI | ✅ |
+
+**Tested:** Samsung Odyssey G40B (27", 240 Hz) on an NVIDIA RTX 4070.
+
+**Expected to work:** most desktop monitors from the last ~10 years support DDC/CI,
+including models from Samsung, Dell, LG, ASUS, Acer, AOC, BenQ, MSI, Gigabyte, HP, Lenovo,
+Philips, ViewSonic, Huawei and Xiaomi. Any GPU brand works (NVIDIA, AMD, Intel).
+
+If brightness does not change:
+
+1. Open the monitor's own menu and make sure **DDC/CI** is **On** (some brands disable it
+   by default, or hide it under *System*, *Setup* or *Others*).
+2. Turn off modes that lock brightness, such as *Eco*, *Dynamic contrast*, *HDR* or an
+   automatic brightness sensor.
+3. Connect directly with DisplayPort or HDMI instead of through an adapter or dock.
+
+With several monitors, brightness is applied to every DDC/CI monitor; night mode applies to
+the main display.
+
+### Warmer than the allowed minimum
+
+Windows limits how far the screen colours may be changed. If you go below that limit,
+Lumo stops at the warmest value Windows accepts and shows a short note. To allow warmer
+values, add this registry value (admin rights and sign-out required):
+
+```
+HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM
+  GdiIcmGammaRange (DWORD) = 256
+```
+
+Lumo never changes this setting itself.
+
+---
+
+## For developers
+
+Built with Tauri 2 (Rust) and React + TypeScript + Vite.
+
+### Build from source
+
+1. Prerequisites:
+   - Visual Studio 2022 Build Tools (or newer) with the **Desktop development with C++**
+     workload (MSVC + Windows SDK).
+   - Rust via rustup: `rustup default stable-x86_64-pc-windows-msvc`
+   - Node.js LTS (20+)
+   - WebView2 runtime (already present on Windows 11)
+   - GitHub CLI (for releasing): `winget install --id GitHub.cli`, then `gh auth login`
+2. Install dependencies: `npm install`
+3. Development: `npm run tauri dev`
+4. Release build: `npm run tauri build` — installers end up in
+   `src-tauri/target/release/bundle/`. (A plain `cargo build` does not embed the UI.)
+5. Unit tests: `cd src-tauri && cargo test`
+
+### Releasing
 
 ```
 npm version patch   # or minor / major
@@ -24,56 +122,25 @@ git push --follow-tags
 
 `npm version` bumps the version in `package.json` and the Rust crate
 (`scripts/sync-version.mjs`; `tauri.conf.json` reads `package.json`), commits
-`Release vX.Y.Z` and creates the `vX.Y.Z` tag. Pushing the tag builds the installers and
-publishes a GitHub Release with them.
+`Release vX.Y.Z` and creates the `vX.Y.Z` tag. Pushing the tag makes GitHub Actions build
+the installers and publish a release. Every other push is tested and built too; those
+installers are attached to the workflow run under **Artifacts**.
 
-## Usage
+### Release notes (English / Turkish)
 
-- **Left click** the tray icon to open the popup (it hides when it loses focus).
-  The header shows the app version and a Türkçe / English switch; the language is
-  remembered and also applies to the tray menu.
-- **Right click** for: *Gece modu aç/kapat*, *Başlangıçta çalıştır*, *Çıkış*.
-- Global shortcuts:
-  - `Ctrl+Alt+Up` / `Ctrl+Alt+Down` — brightness ±10
-  - `Ctrl+Alt+N` — toggle night mode
-- *Otomatik gece modu* turns night mode on/off between two times (default 22:00–07:00).
-  A manual toggle stays in effect until the next schedule boundary.
-
-Settings are stored in `%APPDATA%\com.beraekimci.lumo\settings.json`.
-
-### Warmer than the allowed minimum
-
-Windows rejects gamma ramps that deviate too far from identity. Lumo detects the
-warmest temperature that is accepted and limits the slider to it. To allow warmer
-values, add this registry value (admin rights and sign-out required):
+Release notes are generated from the commits since the previous tag by
+`scripts/changelog.mjs`. The commit subject is the English entry; add a `TR:` line to the
+commit body for the Turkish one (otherwise the English text is reused):
 
 ```
-HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM
-  GdiIcmGammaRange (DWORD) = 256
+Add brightness presets
+
+TR: Parlaklık ön ayarları eklendi
 ```
 
-Lumo never changes this automatically.
+Subjects starting with *Add* are listed as new features, *Fix* as fixes, the rest as changes.
 
-### Windows Night Light
-
-If Windows' built-in Night Light is also on, both effects stack. Use one of them.
-
-## Setup
-
-1. Prerequisites:
-   - Visual Studio 2022 Build Tools (or newer) with the **Desktop development with C++**
-     workload (MSVC + Windows SDK).
-   - Rust via rustup: `rustup default stable-x86_64-pc-windows-msvc`
-   - Node.js LTS (20+)
-   - WebView2 runtime (already present on Windows 11)
-   - GitHub CLI: `winget install --id GitHub.cli`, then `gh auth login`
-2. Install dependencies: `npm install`
-3. Development: `npm run tauri dev`
-4. Release build: `npm run tauri build` — MSI and NSIS installers end up in
-   `src-tauri/target/release/bundle/`.
-5. Unit tests: `cd src-tauri && cargo test`
-
-## How it works
+### How it works
 
 | File | Role |
 | --- | --- |
@@ -83,7 +150,7 @@ If Windows' built-in Night Light is also on, both effects stack. Use one of them
 | `src-tauri/src/state.rs` | App state persisted with `tauri-plugin-store`. |
 | `src-tauri/src/schedule.rs` | Automatic night mode window. |
 | `src-tauri/src/lib.rs` | Tauri commands, tray, global shortcuts, popup window, exit handling. |
-| `src/App.tsx` | The popup UI. |
+| `src/App.tsx`, `src/i18n.ts` | The popup UI and its Turkish / English texts. |
 
 Notes:
 
@@ -91,10 +158,10 @@ Notes:
   right after a write. Lumo therefore reads brightness only once at startup and keeps
   its own state afterwards.
 - The original gamma ramp is restored on quit, on panic and on Ctrl+C in a console.
-  If the process is killed forcefully, the next start detects the leftover warm ramp
-  and restores neutral colours on exit.
+  If the process is killed forcefully, the next start detects the leftover warm ramp and
+  resets the colours immediately.
 
-## Manual test checklist
+### Manual test checklist
 
 1. Brightness slider moves the real monitor brightness; dragging fast does not lag or queue.
 2. `Ctrl+Alt+Up/Down` changes brightness, and the popup reflects it.
